@@ -39,17 +39,18 @@
                 const canvas = document.getElementById("canvas");
                 const ctx = canvas.getContext("2d");
                 const PARAMS = window.location.search.substring(1).split(SPLIT_CHAR);
+                
+                let top = `me when 3 parameters were`;
+                let bottom = `expected but ${PARAMS.length} were found`;
+                let imgName = "catstare";
                 // stop script if there isn't 3 parameters
                 if (PARAMS.length != 3) {
                     console.error(`3 parameters expected, but ${PARAMS.length} were found. Make sure there are only three of "${SPLIT_CHAR}" in the url.`);
-                    let top = `me when 3 parameters were`;
-                    let bottom = `expected but ${PARAMS.length} were found.`;
-                    let imgName = "catstare";
                 } else {
                     // split parameters into variables
-                    let top = PARAMS[0].split("%20").join(" ");
-                    let bottom = PARAMS[1].split("%20").join(" ");;
-                    let imgName = PARAMS[2];
+                    top = PARAMS[0].split("%20").join(" ");
+                    bottom = PARAMS[1].split("%20").join(" ");;
+                    imgName = PARAMS[2];
                 }
                 // load image
                 let img = new Image();
@@ -112,14 +113,18 @@
                     meta.setAttribute("content", data_url);
                     document.head.appendChild(meta);
                 });
-                img.src = `images/${imgName}.png`;
+                if (imgName.substring(0, 4) == "http") {
+                    img.src = imgName;
+                } else {
+                    img.src = `images/${imgName}.png`;
+                }
             }
             window.onload = main;
         </script>
         <div class="center">
             <canvas id="canvas"></canvas>
         </div>
-        <!-- for some reason the canvas does not have the right font if this paragraph isn't here -->
+        <!-- for some reason the canvas does not have the right font if this <p> isn't here -->
         <p style="font-family: Impact; font-size: 0px">.</p>
     </body>
 </html>
