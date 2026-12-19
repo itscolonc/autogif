@@ -33,8 +33,23 @@
     </head>
     <body>
         <script>
+            function generateMeta(attributes="") {
+                let meta = document.createElement("meta");
+                console.log(attributes.replace(/\"/g, "").split(" "));
+                attributes.replace(/\"/g, "").split(" ").forEach((attribute) => {
+                    meta.setAttribute(attribute.split("=")[0], attribute.split("=").slice(1));
+                });
+                document.head.appendChild(meta);
+            }
+            function formatName(name) {
+                if (name.substring(0, 4) == "http") {
+                    return name;
+                } else {
+                    return `images/${name}.png`;
+                }
+            }
             function main() {
-                // const variables
+                // initialize variables
                 const SPLIT_CHAR = ",";
                 const canvas = document.getElementById("canvas");
                 const ctx = canvas.getContext("2d");
@@ -43,13 +58,12 @@
                 let top = `me when 3 parameters were`;
                 let bottom = `expected but ${PARAMS.length} were found`;
                 let imgName = "staringcat2";
-                // stop script if there isn't 3 parameters
-                if (PARAMS.length != 3) {
-                    console.log(`3 parameters expected, but ${PARAMS.length} were found. Make sure there are only three of "${SPLIT_CHAR}" in the url.`);
-                } else {
+
+                // if there are 3 paramaters, load the user's image and text
+                if (PARAMS.length == 3) {
                     // split parameters into variables
                     top = PARAMS[0].split("%20").join(" ");
-                    bottom = PARAMS[1].split("%20").join(" ");;
+                    bottom = PARAMS[1].split("%20").join(" ");
                     imgName = PARAMS[2];
                 }
                 // load image
@@ -103,21 +117,15 @@
                     encoder.start();
                     encoder.addFrame(ctx);
                     encoder.finish();
-                    var binary_gif = encoder.stream().getData() //notice this is different from the as3gif package!
+                    var binary_gif = encoder.stream().getData();
                     var data_url = 'data:image/gif;base64,'+encode64(binary_gif);
 
                     
-                    // save canvas to an image and generate meta tag
-                    let meta = document.createElement("meta");
-                    meta.setAttribute("property", "og:image");
-                    meta.setAttribute("content", data_url);
-                    document.head.appendChild(meta);
+                    // generate meta tags
+                    generateMeta(`name="twitter:card" content="summary_large_image"`);
+                    generateMeta(`property="og:image" content=${formatName(imgName)}`);
                 });
-                if (imgName.substring(0, 4) == "http") {
-                    img.src = imgName;
-                } else {
-                    img.src = `images/${imgName}.png`;
-                }
+                img.src = formatName(imgName);
             }
             window.onload = main;
         </script>
