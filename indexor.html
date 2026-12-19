@@ -42,13 +42,15 @@
                 // stop script if there isn't 3 parameters
                 if (PARAMS.length != 3) {
                     console.error(`3 parameters expected, but ${PARAMS.length} were found. Make sure there are only three of "${SPLIT_CHAR}" in the url.`);
-                    return;
+                    let top = `me when 3 parameters were`;
+                    let bottom = `expected but ${PARAMS.length} were found.`;
+                    let imgName = "catstare";
+                } else {
+                    // split parameters into variables
+                    let top = PARAMS[0].split("%20").join(" ");
+                    let bottom = PARAMS[1].split("%20").join(" ");;
+                    let imgName = PARAMS[2];
                 }
-                // split parameters into variables
-                let top = PARAMS[0].split("%20").join(" ");
-                let bottom = PARAMS[1].split("%20").join(" ");;
-                let imgName = PARAMS[2];
-
                 // load image
                 let img = new Image();
                 img.addEventListener("load", function() {
