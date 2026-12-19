@@ -1,0 +1,123 @@
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        
+        <title>Auto Gif</title>
+        <meta name="description" content="temp">
+        
+        <!--<meta property="og:title" content="temp">
+        <meta property="og:description" content="temp">
+        <meta property="og:image" content="temp">
+        <meta property="og:url" content="temp">
+        <meta property="og:type" content="temp">
+        <meta property="og:site_name" content="temp">-->
+        
+        <style>    
+            @font-face {
+              font-family: "Impact";
+              font-style: normal;
+              font-weight: normal;
+              src: local("Impact Regular"), url("impact.woff") format("woff");
+            }
+            .center {
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              height: 100%;
+            }
+        </style>
+        <script type="text/javascript" src="LZWEncoder.js"></script>
+        <script type="text/javascript" src="NeuQuant.js"></script>
+        <script type="text/javascript" src="GIFEncoder.js"></script>
+        <script type="text/javascript" src="b64.js"></script>
+    </head>
+    <body>
+        <script>
+            function main() {
+                // const variables
+                const SPLIT_CHAR = ",";
+                const canvas = document.getElementById("canvas");
+                const ctx = canvas.getContext("2d");
+                const PARAMS = window.location.search.substring(1).split(SPLIT_CHAR);
+                // stop script if there isn't 3 parameters
+                if (PARAMS.length != 3) {
+                    console.error(`3 parameters expected, but ${PARAMS.length} were found. Make sure there are only three of "${SPLIT_CHAR}" in the url.`);
+                    return;
+                }
+                // split parameters into variables
+                let top = PARAMS[0].split("%20").join(" ");
+                let bottom = PARAMS[1].split("%20").join(" ");;
+                let imgName = PARAMS[2];
+
+                // load image
+                let img = new Image();
+                img.addEventListener("load", function() {
+                    //img.setAttribute('crossOrigin', 'anonymous');
+                    // initialize variables, set canvas size, and font style
+                    let imgWidth = img.width;
+                    let imgHeight = img.height;
+                    let fontSize = imgHeight/6;
+                    ctx.canvas.width  = imgWidth;
+                    ctx.canvas.height = imgHeight;
+                    ctx.font = `${fontSize}px Impact`;
+                    ctx.fillStyle = "white";
+
+                    // get width of text
+                    let topWidth = ctx.measureText(top).width;
+                    let bottomWidth = ctx.measureText(bottom).width;
+
+                    // draw image and text to canvas
+                    ctx.drawImage(img, 0, 0);
+                    if (topWidth > imgWidth) {
+                        let tempSize = fontSize;
+                        for (;ctx.measureText(top).width > imgWidth; tempSize--) {
+                            ctx.font = `${tempSize}px Impact`;
+                        }
+                        topWidth = ctx.measureText(top).width;
+                        ctx.fillText(top, imgWidth/2-topWidth/2, tempSize-tempSize/6);
+                        ctx.strokeText(top, imgWidth/2-topWidth/2, tempSize-tempSize/6);
+                        ctx.font = `${fontSize}px Impact`;
+                    } else {
+                        ctx.fillText(top, imgWidth/2-topWidth/2, fontSize-fontSize/6);
+                        ctx.strokeText(top, imgWidth/2-topWidth/2, fontSize-fontSize/6);
+                    }
+                    if (bottomWidth > imgWidth) {
+                        let tempSize = fontSize;
+                        for (;ctx.measureText(bottom).width > imgWidth; tempSize--) {
+                            ctx.font = `${tempSize}px Impact`;
+                        }
+                        bottomWidth = ctx.measureText(bottom).width;
+                        ctx.fillText(bottom, imgWidth/2-bottomWidth/2, imgHeight-tempSize/6);
+                        ctx.strokeText(bottom, imgWidth/2-bottomWidth/2, imgHeight-tempSize/6);
+                        ctx.font = `${fontSize}px Impact`;
+                    } else {
+                        ctx.fillText(bottom, imgWidth/2-bottomWidth/2, imgHeight-fontSize/6);
+                        ctx.strokeText(bottom, imgWidth/2-bottomWidth/2, imgHeight-fontSize/6);
+                    }
+
+                    var encoder = new GIFEncoder();
+                    encoder.setRepeat(0);
+                    encoder.start();
+                    encoder.addFrame(ctx);
+                    encoder.finish();
+                    var binary_gif = encoder.stream().getData() //notice this is different from the as3gif package!
+                    var data_url = 'data:image/gif;base64,'+encode64(binary_gif);
+
+                    
+                    // save canvas to an image and generate meta tag
+                    let meta = document.createElement("meta");
+                    meta.setAttribute("property", "og:image");
+                    meta.setAttribute("content", data_url);
+                    document.head.appendChild(meta);
+                });
+                img.src = `images/${imgName}.png`;
+            }
+            window.onload = main;
+        </script>
+        <div class="center">
+            <canvas id="canvas"></canvas>
+        </div>
+        <!-- for some reason the canvas does not have the right font if this paragraph isn't here -->
+        <p style="font-family: Impact; font-size: 0px">.</p>
+    </body>
+</html>
