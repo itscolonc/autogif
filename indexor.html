@@ -68,6 +68,7 @@
                 }
                 // load image
                 let img = new Image();
+                img.crossOrigin = "Anonymous"
                 img.addEventListener("load", function() {
                     //img.setAttribute('crossOrigin', 'anonymous');
                     // initialize variables, set canvas size, and font style
@@ -114,16 +115,19 @@
 
                     var encoder = new GIFEncoder();
                     encoder.setRepeat(0);
-                    encoder.start();
-                    encoder.addFrame(ctx);
+                    encoder.setDelay(1000);
+                    console.log(encoder.start());
+                    console.log(encoder.addFrame(ctx));
                     encoder.finish();
-                    var binary_gif = encoder.stream().getData();
-                    var data_url = 'data:image/gif;base64,'+encode64(binary_gif);
+                    encoder.download("ssda.gif")
+                    var binaryGif = encoder.stream().getData();
+                    var dataUrl = 'data:image/gif;base64,'+encode64(binaryGif);
+                    
 
                     
                     // generate meta tags
                     generateMeta(`name="twitter:card" content="summary_large_image"`);
-                    generateMeta(`property="og:image" content=${formatName(imgName)}`);
+                    generateMeta(`property="og:image" content=${dataUrl}`);
                 });
                 img.src = formatName(imgName);
             }
