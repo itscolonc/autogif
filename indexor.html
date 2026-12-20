@@ -35,7 +35,6 @@
         <script>
             function generateMeta(attributes="") {
                 let meta = document.createElement("meta");
-                console.log(attributes.replace(/\"/g, "").split(" "));
                 attributes.replace(/\"/g, "").split(" ").forEach((attribute) => {
                     meta.setAttribute(attribute.split("=")[0], attribute.split("=").slice(1));
                 });
@@ -47,6 +46,19 @@
                 } else {
                     return `images/${name}.png`;
                 }
+            }
+            function toDataURL(url, callback) {
+                var xhr = new XMLHttpRequest();
+                xhr.onload = function() {
+                    var reader = new FileReader();
+                    reader.onloadend = function() {
+                        callback(reader.result);
+                    }
+                    reader.readAsDataURL(xhr.response);
+                };
+                xhr.open('GET', url);
+                xhr.responseType = 'blob';
+                xhr.send();
             }
             function main() {
                 // initialize variables
@@ -66,6 +78,8 @@
                     bottom = PARAMS[1].split("%20").join(" ");
                     imgName = PARAMS[2];
                 }
+                imgName = formatName(imgName);
+
                 // load image
                 let img = new Image();
                 img.addEventListener("load", function() {
@@ -111,24 +125,21 @@
                         ctx.fillText(bottom, imgWidth/2-bottomWidth/2, imgHeight-fontSize/6);
                         ctx.strokeText(bottom, imgWidth/2-bottomWidth/2, imgHeight-fontSize/6);
                     }
-
+                    
                     var encoder = new GIFEncoder();
-                    encoder.setRepeat(0);
-                    encoder.setDelay(1000);
-                    console.log(encoder.start());
-                    console.log(encoder.addFrame(ctx));
+                    encoder.start();
+                    encoder.addFrame(ctx);
                     encoder.finish();
-                    encoder.download("ssda.gif")
                     var binaryGif = encoder.stream().getData();
                     var dataUrl = 'data:image/gif;base64,'+encode64(binaryGif);
-                    
-
                     
                     // generate meta tags
                     generateMeta(`name="twitter:card" content="summary_large_image"`);
                     generateMeta(`property="og:image" content=${dataUrl}`);
                 });
-                img.src = formatName(imgName);
+                toDataURL(imgName, function(dataUrl) {
+                    img.src = dataUrl;
+                });
             }
             window.onload = main;
         </script>
